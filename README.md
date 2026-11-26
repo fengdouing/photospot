@@ -98,7 +98,8 @@ PhotoSpot 把顺序反过来：**机位（Spot）才是第一实体**，作品�
 │   └── images/
 │
 ├── sql/                             # 数据库脚本（见 sql/README.md）
-│   └── 01-schema.sql                # 开发期临时脚本：user / asset / photo
+│   ├── migration/V1__init.sql       # 29 张表（24 业务 + 5 支撑）
+│   └── seed/01-dictionary.sql       # 题材标签 + 常见器材（可重复执行）
 │
 ├── tools/
 │   └── maven-settings-aliyun.xml    # 国内 Maven 镜像配置（按需启用）
@@ -189,10 +190,11 @@ curl http://localhost:8080/api/v1/ping
 
 ```bash
 # Git Bash / WSL / Linux
-mysql -uroot -p123456 < sql/01-schema.sql
+mysql -uroot -p123456 photospot < sql/migration/V1__init.sql
+mysql -uroot -p123456 photospot < sql/seed/01-dictionary.sql
 
 # PowerShell 不支持 < 重定向，用管道
-Get-Content sql/01-schema.sql -Raw | mysql -uroot -p123456
+Get-Content sql/migration/V1__init.sql -Raw | mysql -uroot -p123456 photospot
 ```
 
 ### 5. 启动前端
@@ -262,7 +264,7 @@ chore(repo): 初始化仓库结构
 | W5 | 后台管理、检索筛选、测试与压测 | ⬜ 未开始 |
 | W6 | 部署上线、文档与演示视频 | ⬜ 未开始 |
 
-**下一个阻塞项**：24 张表 DDL（`docs/02-数据库设计.md`）。
+**下一个阻塞项**：后端骨架 9 件事（Result / ErrorCode / 全局异常 / traceId / Swagger）。
 
 ---
 
