@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- 继承 Spring Boot 的父工程：版本号、依赖版本都由它统一管理，你不用自己写版本 -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.5</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.photospot</groupId>
+    <artifactId>server</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>photospot-server</name>
+    <description>PhotoSpot 后端</description>
+
+    <properties>
+        <!-- 你电脑上是 JDK 21，这里写 21；如果以后换 17，改这一行即可 -->
+        <java.version>21</java.version>
+    </properties>
+
+    <dependencies>
+        <!-- Web：提供 @RestController、内嵌 Tomcat，让我们能写 HTTP 接口 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- 参数校验：@NotBlank、@Size 这些注解，第 2 周会用到 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- 测试：JUnit 5 + Mockito，写单元测试用 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- 注意：MySQL / MyBatis-Plus / Redis 的依赖第 2 天再加，
+             现在不加是为了让工程一定能启动（不依赖数据库） -->
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- 打包成可执行 jar，也是 IDEA 里点绿色三角运行的关键插件 -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

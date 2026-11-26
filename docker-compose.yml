@@ -1,0 +1,78 @@
+# PhotoSpot 本地开发环境：MySQL + Redis + MinIO
+# 用法：确保 Docker Desktop 已启动，然后在仓库根目录执行
+#   docker compose up -d
+# 查看状态：
+#   docker compose ps
+# 停止（数据不丢）：
+#   docker compose down
+# 连数据一起清空重来：
+#   docker compose down -v
+#
+# 端口约定见 docs/00-开发环境.md
+# 注意：本机已装 MySQL 时 3306 会冲突，把下面改成 "3307:3306" 并同步 JDBC 端口。
+
+name: photospot
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: photospot-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: "123456"
+      MYSQL_DATABASE: "photospot"
+      TZ: "Asia/Shanghai"
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      # 首次初始化时自动执行（仅当数据卷为空时生效）
+      - ./sql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p123456"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    container_name: photospot-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    container_name: photospot-minio
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: "minioadmin"
+      MINIO_ROOT_PASSWORD: "minioadmin"
+      TZ: "Asia/Shanghai"
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"   # S3 API
+      - "9001:9001"   # 控制台
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mysql-data:
+  redis-data:
+  minio-data:

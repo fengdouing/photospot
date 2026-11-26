@@ -1,0 +1,17 @@
+# 服务端口：浏览器访问 http://localhost:8080
+server:
+  port: 8080
+
+spring:
+  application:
+    name: photospot-server
+  # 全局时区与日期格式，避免后面出现"时间差 8 小时"
+  jackson:
+    time-zone: Asia/Shanghai
+    date-format: yyyy-MM-dd HH:mm:ss
+
+# 日志级别：INFO 是默认，开发时想看 SQL 再改（第 2 天会用到）
+logging:
+  level:
+    root: INFO
+    com.photospot: DEBUG

@@ -1,0 +1,40 @@
+# ---------- Java / Maven ----------
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+.mvn/timing.properties
+
+# ---------- IDEA ----------
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# ---------- Node / 前端 ----------
+node_modules/
+dist/
+dist-ssr/
+*.local
+.vite/
+
+# ---------- 环境与密钥（绝不提交） ----------
+.env
+.env.local
+*.pem
+*.key
+
+# ---------- 系统垃圾 ----------
+.DS_Store
+Thumbs.db
+*.log
+logs/
+
+# ---------- 运行时产物 ----------
+uploads/
+*.tmp
+.tmp-*
+
+# ---------- 编辑器 ----------
+.vscode/
