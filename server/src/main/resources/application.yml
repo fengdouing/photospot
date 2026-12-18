@@ -1,17 +1,52 @@
-# 服务端口：浏览器访问 http://localhost:8080
 server:
   port: 8080
 
 spring:
   application:
     name: photospot-server
+
+  # 数据库连接：${DB_PASSWORD:2006} 的意思是"优先读环境变量 DB_PASSWORD，没有就用 2006"，
+  # 以后上线换密码只改环境变量，不用动代码
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/photospot?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: ${DB_PASSWORD:2006}
+
+  # 图片上传大小限制（单张 30MB）
+  servlet:
+    multipart:
+      max-file-size: 30MB
+      max-request-size: 60MB
+
   # 全局时区与日期格式，避免后面出现"时间差 8 小时"
   jackson:
     time-zone: Asia/Shanghai
     date-format: yyyy-MM-dd HH:mm:ss
 
-# 日志级别：INFO 是默认，开发时想看 SQL 再改（第 2 天会用到）
+# MyBatis-Plus 配置
+mybatis-plus:
+  configuration:
+    # 数据库字段 like_count 自动映射到 Java 字段 likeCount
+    map-underscore-to-camel-case: true
+    # 把执行的 SQL 打印到控制台，开发阶段方便看它到底查了什么
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      # 主键策略：用数据库自增
+      id-type: auto
+
+# 日志级别：INFO 是默认，开发时想看自己的输出再调
 logging:
   level:
     root: INFO
     com.photospot: DEBUG
+
+# ---------- 应用自定义配置 ----------
+app:
+  jwt:
+    # 生产环境用环境变量 JWT_SECRET 覆盖（至少 32 字节）
+    secret: ${JWT_SECRET:photospot-dev-secret-change-me-32bytes}
+    expire-seconds: 604800
+  # 上传图片的本地目录（相对 server 工作目录），对外映射为 /files/up/**
+  upload-dir: ${UPLOAD_DIR:uploads}

@@ -152,27 +152,31 @@ MySQL `3306` · Redis `6379` · MinIO `9000`（控制台 `9001`），默认账�
 
 ### 2. 启动后端
 
+**推荐：IDEA 打开 `server` 目录，运行 `PhotospotApplication`。**
+
+命令行方式（注意：项目路径含中文时，`mvn spring-boot:run` 会因 classpath 编码报 `ClassNotFoundException`，改用打包运行）：
+
 ```bash
-# 方式一：IDEA 打开 server 目录，运行 PhotospotApplication
-# 方式二：命令行
 cd server
-mvn spring-boot:run
+mvn -DskipTests package
+java -jar target/server-0.0.1-SNAPSHOT.jar
 ```
 
 启动成功标志：
 
 ```
 Tomcat started on port 8080 (http) with context path ''
-Started PhotospotApplication in 2.345 seconds
+Started PhotospotApplication in 12.464 seconds
 ```
 
 ### 3. 验证接口
 
 ```bash
 curl http://localhost:8080/api/v1/ping
+curl http://localhost:8080/api/v1/photos
 ```
 
-预期响应：
+`/api/v1/ping` 预期响应：
 
 ```json
 {
@@ -186,22 +190,40 @@ curl http://localhost:8080/api/v1/ping
 }
 ```
 
+`/api/v1/photos` 返回作品列表（演示数据 3 条），字段为 `id / title / theme / city / likeCount / coverUrl / publishedAt`。注意 `id` 是字符串——后端把 `Long` 序列化成了 `String`，避免前端大数精度丢失。
+
 ### 4. 初始化数据库（开发期）
 
 ```bash
-# Git Bash / WSL / Linux
-mysql -uroot -p123456 photospot < sql/migration/V1__init.sql
-mysql -uroot -p123456 photospot < sql/seed/01-dictionary.sql
+# 1) 建库
+mysql -uroot -p -e "CREATE DATABASE IF NOT EXISTS photospot DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci"
 
-# PowerShell 不支持 < 重定向，用管道
-Get-Content sql/migration/V1__init.sql -Raw | mysql -uroot -p123456 photospot
+# 2) 建表（29 张）
+mysql -uroot -p --default-character-set=utf8mb4 photospot < sql/migration/V1__init.sql
+
+# 3) 字典 + 演示数据（3 个用户 / 3 张图 / 3 条作品）
+mysql -uroot -p --default-character-set=utf8mb4 < sql/seed/01-dictionary.sql
+mysql -uroot -p --default-character-set=utf8mb4 < sql/seed/02-demo-data.sql
 ```
+
+PowerShell 不支持 `<` 重定向时改用管道：
+
+```powershell
+Get-Content sql/migration/V1__init.sql -Raw -Encoding UTF8 | mysql -uroot -p --default-character-set=utf8mb4 photospot
+```
+
+> 数据库密码在 `server/src/main/resources/application.yml`，默认读环境变量 `DB_PASSWORD`，没有则用本地值。
 
 ### 5. 启动前端
 
 ```bash
-# TODO: 前端工程尚未创建（计划 W1-D6）
+cd web
+npm install
+npm run dev
 ```
+
+打开 http://localhost:5173 ，应看到 3 张作品卡片（封面图来自 `server/src/main/resources/static/files/`）。
+前端通过 Vite 代理把 `/api` 和 `/files` 转发到 `http://localhost:8080`，因此不存在跨域问题。
 
 ---
 

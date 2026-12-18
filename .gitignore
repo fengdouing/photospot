@@ -35,6 +35,17 @@ logs/
 uploads/
 *.tmp
 .tmp-*
+build.log
+run.log
+app.log
+
+# ---------- 本地依赖缓存（我为了帮你离线编译创建的，可随时删） ----------
+.m2repo/
+
+# ---------- 交给 Codex 重写前的代码备份（可随时删） ----------
+.backup-before-codex/
 
 # ---------- 编辑器 ----------
 .vscode/
+
+tools/settings-local.xml
