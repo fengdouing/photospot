@@ -1,17 +1,42 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { listSpots, type SpotCard } from '@/api/spot'
+import { createSpot, listSpots, type SpotCard } from '@/api/spot'
 import { hasAmapKey, loadAmap } from '@/utils/amap'
-import { wgs84ToGcj02 } from '@/utils/geo'
+import { gcj02ToWgs84, wgs84ToGcj02 } from '@/utils/geo'
+import { useUserStore } from '@/stores/user'
+import { useRoute } from 'vue-router'
 
 const router = useRouter()
+const route = useRoute()
+const store = useUserStore()
 const spots = ref<SpotCard[]>([])
 const loading = ref(true)
 const error = ref('')
 const city = ref('')
 const theme = ref('')
 const activeId = ref('')
+
+// ---- 新建机位 ----
+const showCreate = ref(false)
+const creating = ref(false)
+const createError = ref('')
+const newSpot = ref({
+  name: '',
+  city: '上海',
+  province: '',
+  theme: '风光',
+  privacy: 1,
+  lat: '',
+  lng: '',
+  bestTime: '',
+  bestSeason: '',
+  orientation: '',
+  difficulty: 2,
+  access: '',
+  tips: ''
+})
+let pickMarker: any = null
 
 const themes = ['风光', '人文', '街拍', '建筑', '夜景']
 
@@ -50,6 +75,83 @@ function pinStyle(s: SpotCard) {
   const x = ((Number(s.lng) - b.minLng) / b.spanLng) * 76 + 12
   const y = (1 - (Number(s.lat) - b.minLat) / b.spanLat) * 68 + 16
   return { left: x + '%', top: y + '%' }
+}
+
+function onMapClick(e: any) {
+  if (!showCreate.value || !e?.lnglat) return
+  const [lng, lat] = gcj02ToWgs84(e.lnglat.getLng(), e.lnglat.getLat())
+  newSpot.value.lng = lng.toFixed(6)
+  newSpot.value.lat = lat.toFixed(6)
+  if (pickMarker && amap) {
+    pickMarker.setPosition(e.lnglat)
+  } else if (amap && amapNS) {
+    pickMarker = new amapNS.Marker({ position: e.lnglat, title: '新机位（点选）' })
+    amap.add(pickMarker)
+  }
+}
+
+function openCreate() {
+  if (!store.isLoggedIn) {
+    router.push({ path: '/login', query: { redirect: route.fullPath } })
+    return
+  }
+  createError.value = ''
+  showCreate.value = true
+}
+
+function closeCreate() {
+  showCreate.value = false
+  createError.value = ''
+  if (pickMarker && amap) {
+    amap.remove(pickMarker)
+  }
+  pickMarker = null
+}
+
+async function submitCreate() {
+  createError.value = ''
+  const f = newSpot.value
+  if (!f.name.trim() || !f.city.trim()) {
+    createError.value = '请填写机位名和城市'
+    return
+  }
+  if (!f.lat || !f.lng) {
+    createError.value = '请填写经纬度，或直接在高德地图上点击选点'
+    return
+  }
+  const lat = Number(f.lat)
+  const lng = Number(f.lng)
+  if (Number.isNaN(lat) || Number.isNaN(lng)) {
+    createError.value = '经纬度必须是数字'
+    return
+  }
+  creating.value = true
+  try {
+    const id = await createSpot({
+      name: f.name.trim(),
+      city: f.city.trim(),
+      province: f.province.trim() || undefined,
+      lat,
+      lng,
+      theme: f.theme,
+      privacy: f.privacy,
+      bestTime: f.bestTime.trim() || undefined,
+      bestSeason: f.bestSeason.trim() || undefined,
+      orientation: f.orientation.trim() || undefined,
+      difficulty: f.difficulty,
+      access: f.access.trim() || undefined,
+      tips: f.tips.trim() || undefined
+    })
+    showCreate.value = false
+    if (pickMarker && amap) amap.remove(pickMarker)
+    pickMarker = null
+    await load()
+    router.push(`/spot/${id}`)
+  } catch (e) {
+    createError.value = e instanceof Error ? e.message : '创建失败'
+  } finally {
+    creating.value = false
+  }
 }
 
 function openSpot(id: string) {
@@ -113,6 +215,7 @@ async function initMap() {
       mapStyle: 'amap://styles/normal',
       viewMode: '2D'
     })
+    amap.on('click', onMapClick)
     amapReady.value = true
     renderMarkers()
   } catch (e: any) {
@@ -165,7 +268,8 @@ onBeforeUnmount(() => {
     <h1 class="page-title">影点 · 机位地图</h1>
     <div style="display: flex; gap: 8px; align-items: center">
       <input v-model="city" class="field" style="width: 150px; height: 34px" placeholder="按城市筛选，如 上海" @keyup.enter="load" />
-      <button class="btn btn-sm btn-primary" @click="load">搜索</button>
+      <button class="btn btn-sm" @click="load">搜索</button>
+      <button class="btn btn-sm btn-primary" @click="openCreate">＋ 新建机位</button>
     </div>
   </div>
 
@@ -216,9 +320,10 @@ onBeforeUnmount(() => {
         </button>
         <div v-if="mapSpots.length === 0" class="map-empty muted small">当前筛选条件下没有可展示坐标的机位</div>
         <div class="map-note">示意地图（高德 Key 未配置或加载失败{{ amapError ? '：' + amapError : '' }}）· 机位默认模糊坐标（约 500m 网格）</div>
+      
       </template>
 
-      <div v-else class="map-note">高德地图 JS API 2.0 · 点击标记查看机位 · 坐标已按隐私档脱敏</div>
+      <div v-else class="map-note">{{ showCreate ? '点击地图任意位置选择机位坐标' : '高德地图 JS API 2.0 · 点击标记查看机位 · 坐标已按隐私档脱敏' }}</div>
     </div>
 
     <!-- 右侧列表 -->
@@ -246,6 +351,104 @@ onBeforeUnmount(() => {
       </div>
     </div>
   </div>
+
+  <!-- 新建机位面板（右侧浮层，不遮挡地图，可边点地图边填表） -->
+  <div v-if="showCreate" class="create-panel card">
+      <div class="between" style="margin-bottom: 12px">
+        <b style="font-size: 16px">新建机位</b>
+        <button class="btn btn-sm" @click="closeCreate">关闭</button>
+      </div>
+
+      <div class="form-item">
+        <label class="label">机位名 *</label>
+        <input v-model="newSpot.name" class="field" maxlength="80" placeholder="如：外滩·滨江步道东段" />
+      </div>
+
+      <div style="display: flex; gap: 10px">
+        <div class="form-item" style="flex: 1">
+          <label class="label">城市 *</label>
+          <input v-model="newSpot.city" class="field" placeholder="如：上海" />
+        </div>
+        <div class="form-item" style="flex: 1">
+          <label class="label">省份</label>
+          <input v-model="newSpot.province" class="field" placeholder="如：上海市" />
+        </div>
+      </div>
+
+      <div class="form-item">
+        <label class="label">题材</label>
+        <div>
+          <button
+            v-for="t in ['风光', '人文', '街拍', '建筑', '夜景', '星空']"
+            :key="t"
+            type="button"
+            class="chip"
+            :class="{ on: newSpot.theme === t }"
+            @click="newSpot.theme = t"
+          >{{ t }}</button>
+        </div>
+      </div>
+
+      <div class="form-item">
+        <label class="label">位置隐私</label>
+        <div>
+          <button type="button" class="chip" :class="{ on: newSpot.privacy === 0 }" @click="newSpot.privacy = 0">精确</button>
+          <button type="button" class="chip" :class="{ on: newSpot.privacy === 1 }" @click="newSpot.privacy = 1">模糊（默认）</button>
+          <button type="button" class="chip" :class="{ on: newSpot.privacy === 2 }" @click="newSpot.privacy = 2">隐藏</button>
+        </div>
+        <div class="form-tip" style="margin-top: 4px">模糊档在地图上显示在约 500m 网格中心，不暴露精确位置</div>
+      </div>
+
+      <div style="display: flex; gap: 10px">
+        <div class="form-item" style="flex: 1">
+          <label class="label">纬度 *</label>
+          <input v-model="newSpot.lat" class="field" placeholder="如 31.2401" />
+        </div>
+        <div class="form-item" style="flex: 1">
+          <label class="label">经度 *</label>
+          <input v-model="newSpot.lng" class="field" placeholder="如 121.4905" />
+        </div>
+      </div>
+      <div class="form-tip" style="margin: -8px 0 12px">也可以直接在高德地图上点击选点，会自动填入经纬度</div>
+
+      <div style="display: flex; gap: 10px">
+        <div class="form-item" style="flex: 1">
+          <label class="label">最佳时段</label>
+          <input v-model="newSpot.bestTime" class="field" placeholder="如：日出前 30 分钟" />
+        </div>
+        <div class="form-item" style="flex: 1">
+          <label class="label">最佳季节</label>
+          <input v-model="newSpot.bestSeason" class="field" placeholder="如：四季皆宜" />
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 10px">
+        <div class="form-item" style="flex: 1">
+          <label class="label">朝向</label>
+          <input v-model="newSpot.orientation" class="field" placeholder="如：东南" />
+        </div>
+        <div class="form-item" style="flex: 1">
+          <label class="label">到达难度（1~5）</label>
+          <input v-model.number="newSpot.difficulty" type="number" min="1" max="5" class="field" />
+        </div>
+      </div>
+
+      <div class="form-item">
+        <label class="label">到达方式</label>
+        <input v-model="newSpot.access" class="field" placeholder="如：地铁 2 号线南京东路站步行 10 分钟" />
+      </div>
+      <div class="form-item">
+        <label class="label">注意事项</label>
+        <input v-model="newSpot.tips" class="field" placeholder="如：周末人流大，三脚架靠边" />
+      </div>
+
+      <p v-if="createError" class="form-error">{{ createError }}</p>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px">
+        <button class="btn" @click="closeCreate">取消</button>
+        <button class="btn btn-primary" :disabled="creating" @click="submitCreate">{{ creating ? '创建中…' : '创建机位' }}</button>
+      </div>
+  </div>
 </template>
 
 <style scoped>
@@ -262,4 +465,6 @@ onBeforeUnmount(() => {
 .map-note { position: absolute; right: 12px; bottom: 10px; background: rgba(255,255,255,.92); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; font-size: 11.5px; color: var(--sub); z-index: 3; }
 .spot-item { display: flex; align-items: center; gap: 10px; padding: 10px 8px; border-radius: 10px; cursor: pointer; }
 .spot-item:hover, .spot-item.on { background: #f1f5ff; }
+
+.create-panel { position: fixed; right: 24px; top: 84px; width: 400px; max-height: calc(100vh - 110px); overflow-y: auto; padding: 18px 20px; z-index: 40; box-shadow: 0 12px 40px rgba(15, 23, 42, .22); }
 </style>

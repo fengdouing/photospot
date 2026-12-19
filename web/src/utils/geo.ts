@@ -39,3 +39,12 @@ export function wgs84ToGcj02(lng: number, lat: number): [number, number] {
   dLng = (dLng * 180.0) / ((A / sqrtMagic) * Math.cos(radLat) * PI)
   return [lng + dLng, lat + dLat]
 }
+
+/**
+ * 反向转换：GCJ-02（高德地图点选的坐标）→ WGS-84（数据库存储用的坐标）。
+ * 用一次近似反算，误差在 1~2 米内，足够机位定位使用。
+ */
+export function gcj02ToWgs84(lng: number, lat: number): [number, number] {
+  const [glng, glat] = wgs84ToGcj02(lng, lat)
+  return [lng * 2 - glng, lat * 2 - glat]
+}
