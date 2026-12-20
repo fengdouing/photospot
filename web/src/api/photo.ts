@@ -58,6 +58,7 @@ export interface PhotoDetail {
   images: PhotoImage[]
   liked: boolean
   isAuthor: boolean
+  screenshot?: boolean | null
 }
 
 export interface CommentItem {
@@ -86,7 +87,12 @@ export interface PhotoCreatePayload {
   coverAssetId?: string | number | null
   assetIds?: Array<string | number>
   privacy?: number
-  shotAt?: string
+  shotAt?: string | null
+  focalLen?: number | null
+  aperture?: number | null
+  shutter?: string | null
+  iso?: number | null
+  screenshot?: boolean
 }
 
 export function listPhotos(limit = 20): Promise<PhotoCard[]> {

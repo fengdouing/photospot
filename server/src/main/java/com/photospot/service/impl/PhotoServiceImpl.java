@@ -119,6 +119,7 @@ public class PhotoServiceImpl implements PhotoService {
         vo.setIso(p.getIso());
         vo.setLiked(currentUserId != null && reactionMapper.exists(currentUserId, "PHOTO", id, "LIKE") > 0);
         vo.setIsAuthor(isAuthor);
+        vo.setScreenshot(p.getExif() != null && p.getExif().contains("\"screenshot\""));
 
         if (p.getCoverAssetId() != null) {
             Asset cover = assetMapper.selectById(p.getCoverAssetId());
@@ -183,6 +184,13 @@ public class PhotoServiceImpl implements PhotoService {
         p.setTheme(req.theme());
         p.setCity(req.city());
         p.setShotAt(req.shotAt());
+        p.setFocalLen(req.focalLen());
+        p.setAperture(req.aperture());
+        p.setShutter(req.shutter());
+        p.setIso(req.iso());
+        if (Boolean.TRUE.equals(req.screenshot())) {
+            p.setExif("{\"screenshot\":true}");
+        }
         int privacy = req.privacy() == null ? 0 : Math.max(0, Math.min(2, req.privacy()));
         p.setPrivacy(privacy);
         p.setStatus(2);

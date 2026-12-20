@@ -13,6 +13,8 @@ public class UploadVO {
     private Integer height;
     /** MD5 */
     private String md5;
+    /** 从图片读到的 EXIF 拍摄参数（读不到 hasExif=false） */
+    private ExifVO exif;
 
     public UploadVO() {}
     public UploadVO(Long assetId, String url, Integer width, Integer height, String md5) {
@@ -37,5 +39,8 @@ public class UploadVO {
 
     public String getMd5() { return md5; }
     public void setMd5(String md5) { this.md5 = md5; }
+
+    public ExifVO getExif() { return exif; }
+    public void setExif(ExifVO exif) { this.exif = exif; }
 
 }

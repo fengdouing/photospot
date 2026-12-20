@@ -5,6 +5,8 @@ import com.photospot.common.ErrorCode;
 import com.photospot.entity.Asset;
 import com.photospot.mapper.AssetMapper;
 import com.photospot.service.UploadService;
+import com.photospot.util.ExifUtil;
+import com.photospot.vo.ExifVO;
 import com.photospot.vo.UploadVO;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -74,9 +76,12 @@ public class UploadServiceImpl implements UploadService {
             throw new BizException(ErrorCode.UPLOAD_FORMAT);
         }
         String md5 = hex(bytes, "MD5");
+        ExifVO exif = ExifUtil.parse(bytes);
         Asset exist = assetMapper.findByMd5(md5);
         if (exist != null) {
-            return new UploadVO(exist.getId(), "/" + exist.getObjectKey(), exist.getWidth(), exist.getHeight(), md5);
+            UploadVO vo = new UploadVO(exist.getId(), "/" + exist.getObjectKey(), exist.getWidth(), exist.getHeight(), md5);
+            vo.setExif(exif);
+            return vo;
         }
         String ext = mime.equals("image/png") ? "png" : mime.equals("image/webp") ? "webp" : "jpg";
         String filename = md5 + "." + ext;
@@ -108,6 +113,8 @@ public class UploadServiceImpl implements UploadService {
         a.setHeight(h);
         a.setRefCount(0);
         assetMapper.insert(a);
-        return new UploadVO(a.getId(), "/" + a.getObjectKey(), w, h, md5);
+        UploadVO vo = new UploadVO(a.getId(), "/" + a.getObjectKey(), w, h, md5);
+        vo.setExif(exif);
+        return vo;
     }
 }

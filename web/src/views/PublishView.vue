@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { createPhoto } from '@/api/photo'
-import { uploadImage } from '@/api/upload'
+import { uploadImage, type ExifInfo } from '@/api/upload'
 import { createSpot, listSpots, type SpotCard } from '@/api/spot'
 
 const router = useRouter()
@@ -19,6 +19,39 @@ const images = ref<Array<{ assetId: string; url: string; name: string }>>([])
 const uploading = ref(false)
 const submitting = ref(false)
 const error = ref('')
+
+// ---- 拍摄参数（曝光三要素）：EXIF 自动识别 + 手动修改 + 截图选项 ----
+const exifParams = ref({ focalLen: '', aperture: '', shutter: '', iso: '' })
+const exifStatus = ref<'none' | 'auto' | 'manual'>('none')
+const exifCamera = ref('')
+const shotAt = ref('')
+const isScreenshot = ref(false)
+
+function applyExif(exif: ExifInfo | null | undefined) {
+  if (!exif) {
+    exifStatus.value = 'manual'
+    return
+  }
+  if (exif.hasExif) {
+    exifStatus.value = 'auto'
+    exifCamera.value = exif.camera || ''
+    exifParams.value.focalLen = exif.focalLen != null ? String(exif.focalLen) : ''
+    exifParams.value.aperture = exif.aperture != null ? String(exif.aperture) : ''
+    exifParams.value.shutter = exif.shutter || ''
+    exifParams.value.iso = exif.iso != null ? String(exif.iso) : ''
+    shotAt.value = exif.shotAt || ''
+    isScreenshot.value = false
+  } else {
+    exifStatus.value = 'manual'
+  }
+}
+
+function onScreenshotChange() {
+  if (isScreenshot.value) {
+    exifParams.value = { focalLen: '', aperture: '', shutter: '', iso: '' }
+    shotAt.value = ''
+  }
+}
 
 const themes = ['风光', '人文', '街拍', '建筑', '夜景', '星空']
 const showSpotForm = ref(false)
@@ -48,8 +81,12 @@ async function onFiles(e: Event) {
         break
       }
       const res = await uploadImage(f)
+      const isFirst = images.value.length === 0
       if (!images.value.some((i) => i.assetId === res.assetId)) {
         images.value.push({ assetId: res.assetId, url: res.url, name: f.name })
+        if (isFirst && !isScreenshot.value) {
+          applyExif(res.exif)
+        }
       }
     }
   } catch (err) {
@@ -109,7 +146,13 @@ async function submit() {
       spotId: spotId.value ? Number(spotId.value) : null,
       coverAssetId: Number(images.value[0].assetId),
       assetIds: images.value.map((i) => Number(i.assetId)),
-      privacy: privacy.value
+      privacy: privacy.value,
+      focalLen: !isScreenshot.value && exifParams.value.focalLen !== '' ? Number(exifParams.value.focalLen) : null,
+      aperture: !isScreenshot.value && exifParams.value.aperture !== '' ? Number(exifParams.value.aperture) : null,
+      shutter: !isScreenshot.value ? (exifParams.value.shutter.trim() || null) : null,
+      iso: !isScreenshot.value && exifParams.value.iso !== '' ? Number(exifParams.value.iso) : null,
+      shotAt: !isScreenshot.value && shotAt.value ? shotAt.value : null,
+      screenshot: isScreenshot.value
     })
     router.push(`/photo/${id}`)
   } catch (err) {
@@ -149,10 +192,41 @@ async function submit() {
 
       <div v-if="images.length" class="card" style="margin-top: 14px; padding: 12px 14px; background: #f8fafc; box-shadow: none">
         <div class="between" style="margin-bottom: 6px">
-          <b>已选图片</b>
-          <span class="muted small">第 1 张将作为封面 · 共 {{ images.length }} 张</span>
+          <b>拍摄参数（曝光三要素）</b>
+          <span class="muted small">第 1 张作为封面 · 共 {{ images.length }} 张</span>
         </div>
-        <div class="muted small">拍摄参数（机身 / 镜头 / 焦段 / 光圈 / 快门 / ISO）自动识别为 P1，MVP 可先以描述补充。</div>
+
+        <div v-if="exifStatus === 'auto'" class="form-tip" style="color: var(--ok); margin-bottom: 8px">
+          已从 EXIF 自动识别{{ exifCamera ? '（' + exifCamera + '）' : '' }}，可手动修改
+        </div>
+        <div v-else-if="exifStatus === 'manual'" class="form-tip" style="color: var(--warn); margin-bottom: 8px">
+          未读取到 EXIF（可能是截图或图片被压缩过）。可以手动填写，或勾选「这是一张截图」。
+        </div>
+
+        <label style="display: flex; align-items: center; gap: 6px; font-size: 13px; margin-bottom: 8px; cursor: pointer">
+          <input type="checkbox" v-model="isScreenshot" @change="onScreenshotChange" />
+          这是一张截图（无拍摄参数）
+        </label>
+
+        <div class="exif-grid">
+          <div>
+            <div class="muted small">焦段 (mm)</div>
+            <input v-model="exifParams.focalLen" class="field" :disabled="isScreenshot" placeholder="如 35" />
+          </div>
+          <div>
+            <div class="muted small">光圈 (f/)</div>
+            <input v-model="exifParams.aperture" class="field" :disabled="isScreenshot" placeholder="如 2.8" />
+          </div>
+          <div>
+            <div class="muted small">快门</div>
+            <input v-model="exifParams.shutter" class="field" :disabled="isScreenshot" placeholder="如 1/250" />
+          </div>
+          <div>
+            <div class="muted small">ISO</div>
+            <input v-model="exifParams.iso" class="field" :disabled="isScreenshot" placeholder="如 400" />
+          </div>
+        </div>
+        <div v-if="shotAt && !isScreenshot" class="muted small" style="margin-top: 6px">拍摄时间（EXIF）：{{ shotAt }}</div>
       </div>
     </div>
 
@@ -250,4 +324,7 @@ async function submit() {
 .thumb-cover { position: absolute; left: 4px; top: 4px; background: rgba(15,23,42,.7); color: #fff; font-size: 10px; padding: 0 5px; border-radius: 6px; }
 .thumb-del { position: absolute; right: 4px; top: 4px; width: 20px; height: 20px; border-radius: 50%; border: none; background: rgba(15,23,42,.7); color: #fff; cursor: pointer; line-height: 1; }
 .link-btn { background: none; border: none; color: var(--brand); font-size: 12.5px; cursor: pointer; padding: 0; }
+
+.exif-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.exif-grid .field { height: 34px; }
 </style>

@@ -3,6 +3,7 @@ package com.photospot.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -21,6 +22,11 @@ public record PhotoCreateReq(
         Long coverAssetId,
         List<Long> assetIds,
         Integer privacy,
-        LocalDateTime shotAt
+        LocalDateTime shotAt,
+        Integer focalLen,
+        BigDecimal aperture,
+        String shutter,
+        Integer iso,
+        Boolean screenshot
 ) {
 }

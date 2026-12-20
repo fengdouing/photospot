@@ -241,7 +241,7 @@ onMounted(load)
           <div><div class="muted small">快门</div>{{ photo.shutter || '—' }}</div>
           <div><div class="muted small">ISO</div>{{ photo.iso || '—' }}</div>
         </div>
-        <div v-else class="muted small">暂无拍摄参数</div>
+        <div v-else class="muted small">{{ photo.screenshot ? '这是一张截图，无拍摄参数' : '暂无拍摄参数' }}</div>
       </div>
 
       <div v-if="photo.spot" class="card" style="padding: 14px">

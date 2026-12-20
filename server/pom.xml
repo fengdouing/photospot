@@ -77,6 +77,13 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- EXIF 解析：读取光圈 / 快门 / ISO / 焦段 / 拍摄时间 -->
+        <dependency>
+            <groupId>com.drewnoakes</groupId>
+            <artifactId>metadata-extractor</artifactId>
+            <version>2.19.0</version>
+        </dependency>
+
         <!-- 测试：JUnit 5 + Mockito，写单元测试用 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

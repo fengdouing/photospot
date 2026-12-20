@@ -53,6 +53,8 @@ public class PhotoDetailVO {
     private Boolean liked;
     /** 当前用户是否作者 */
     private Boolean isAuthor;
+    /** 是否为截图（无拍摄参数） */
+    private Boolean screenshot;
 
     public PhotoDetailVO() {}
     public PhotoDetailVO(Long id, String title, String caption, String theme, String city, LocalDateTime shotAt, Integer privacy, Integer status, Integer likeCount, Integer favCount, Integer commentCount, Long viewCount, LocalDateTime publishedAt, AuthorVO author, SpotBriefVO spot, Integer focalLen, BigDecimal aperture, String shutter, Integer iso, String coverUrl, List<PhotoImageVO> images, Boolean liked, Boolean isAuthor) {
@@ -149,5 +151,8 @@ public class PhotoDetailVO {
 
     public Boolean getIsAuthor() { return isAuthor; }
     public void setIsAuthor(Boolean isAuthor) { this.isAuthor = isAuthor; }
+
+    public Boolean getScreenshot() { return screenshot; }
+    public void setScreenshot(Boolean screenshot) { this.screenshot = screenshot; }
 
 }
