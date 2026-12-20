@@ -34,8 +34,12 @@ public class PhotoController {
     }
 
     @GetMapping("/photos")
-    public Result<List<PhotoCardVO>> list(@RequestParam(defaultValue = "20") int limit) {
+    public Result<List<PhotoCardVO>> list(@RequestParam(defaultValue = "20") int limit,
+                                          @RequestParam(required = false) String q) {
         int safeLimit = Math.max(1, Math.min(limit, 50));
+        if (q != null && !q.isBlank()) {
+            return Result.ok(photoService.search(q, safeLimit));
+        }
         return Result.ok(photoService.listLatest(safeLimit));
     }
 

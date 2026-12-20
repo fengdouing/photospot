@@ -81,6 +81,26 @@ public class PhotoServiceImpl implements PhotoService {
         return list;
     }
 
+    /** 关键词里的 % _ \\ 需要转义，避免被当成 LIKE 通配符 */
+    private static String escapeLike(String keyword) {
+        return keyword.replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_");
+    }
+
+    @Override
+    public List<PhotoCardVO> search(String keyword, int limit) {
+        String kw = keyword == null ? "" : keyword.trim();
+        if (kw.isEmpty()) {
+            return listLatest(limit);
+        }
+        List<PhotoCardVO> list = photoMapper.selectSearchCards(escapeLike(kw), limit);
+        for (PhotoCardVO vo : list) {
+            vo.setCoverUrl(toUrl(vo.getCoverKey()));
+        }
+        return list;
+    }
+
     @Override
     public PhotoDetailVO detail(Long id, Long currentUserId) {
         Photo p = photoMapper.findById(id);

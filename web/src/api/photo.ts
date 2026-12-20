@@ -103,6 +103,9 @@ export function getFeed(tab: 'latest' | 'following', limit = 20): Promise<PhotoC
   return request.get('/feed', { params: { tab, limit } }) as unknown as Promise<PhotoCard[]>
 }
 
+export function searchPhotos(q: string, limit = 24): Promise<PhotoCard[]> {
+  return request.get('/photos', { params: { q, limit } }) as unknown as Promise<PhotoCard[]>
+}
 export function getPhoto(id: string): Promise<PhotoDetail> {
   return request.get(`/photos/${id}`) as unknown as Promise<PhotoDetail>
 }

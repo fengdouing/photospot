@@ -34,6 +34,24 @@ public interface PhotoMapper extends BaseMapper<Photo> {
             """)
     List<PhotoCardVO> selectLatestCards(@Param("limit") int limit);
 
+    /** 首页搜索：按作品名 / 作者名模糊匹配（仅公开且已发布的作品） */
+    @Select("""
+            SELECT p.id AS id, p.title AS title, p.theme AS theme, p.city AS city,
+                   p.like_count AS likeCount, p.published_at AS publishedAt,
+                   p.author_id AS authorId, u.nickname AS authorName, u.avatar_url AS authorAvatar,
+                   p.spot_id AS spotId, s.name AS spotName,
+                   a.object_key AS coverKey
+            FROM photo p
+            LEFT JOIN asset a ON a.id = p.cover_asset_id
+            LEFT JOIN user u ON u.id = p.author_id
+            LEFT JOIN spot s ON s.id = p.spot_id
+            WHERE p.status = 2 AND p.deleted_at IS NULL AND p.privacy = 0
+              AND (p.title LIKE CONCAT('%', #{keyword}, '%') OR u.nickname LIKE CONCAT('%', #{keyword}, '%'))
+            ORDER BY p.published_at DESC, p.id DESC
+            LIMIT #{limit}
+            """)
+    List<PhotoCardVO> selectSearchCards(@Param("keyword") String keyword, @Param("limit") int limit);
+
     /** 关注流：我关注的人的作品（公开 + 仅关注者可见） */
     @Select("""
             SELECT p.id AS id, p.title AS title, p.theme AS theme, p.city AS city,

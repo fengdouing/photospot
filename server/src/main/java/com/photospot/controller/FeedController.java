@@ -24,8 +24,12 @@ public class FeedController {
 
     @GetMapping("/feed")
     public Result<List<PhotoCardVO>> feed(@RequestParam(defaultValue = "latest") String tab,
-                                          @RequestParam(defaultValue = "20") int limit) {
+                                          @RequestParam(defaultValue = "20") int limit,
+                                          @RequestParam(required = false) String q) {
         int safeLimit = Math.max(1, Math.min(limit, 50));
+        if (q != null && !q.isBlank()) {
+            return Result.ok(photoService.search(q, safeLimit));
+        }
         if ("following".equalsIgnoreCase(tab)) {
             return Result.ok(photoService.listFollowing(UserContext.require(), safeLimit));
         }

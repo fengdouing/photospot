@@ -17,6 +17,8 @@ public interface PhotoService {
 
     List<PhotoCardVO> listFollowing(Long userId, int limit);
 
+    /** 按作品名 / 作者名模糊搜索（关键词为空时退化为最新流） */
+    List<PhotoCardVO> search(String keyword, int limit);
     PhotoDetailVO detail(Long id, Long currentUserId);
 
     Long create(Long userId, PhotoCreateReq req);
