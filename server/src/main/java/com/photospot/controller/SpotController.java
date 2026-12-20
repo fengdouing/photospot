@@ -8,17 +8,11 @@ import com.photospot.service.SpotService;
 import com.photospot.vo.SpotCardVO;
 import com.photospot.vo.SpotDetailVO;
 import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/** 机位接口：列表 / 详情 / 新建 */
+/** 机位接口：列表 / 详情 / 新建 / 删除 */
 @RestController
 @RequestMapping("/api/v1/spots")
 public class SpotController {
@@ -46,5 +40,12 @@ public class SpotController {
     @PostMapping
     public Result<Long> create(@Valid @RequestBody SpotCreateReq req) {
         return Result.ok(spotService.create(UserContext.require(), req));
+    }
+
+    @AuthRequired
+    @DeleteMapping("/{id}")
+    public Result<Void> delete(@PathVariable Long id) {
+        spotService.delete(UserContext.require(), id);
+        return Result.ok();
     }
 }

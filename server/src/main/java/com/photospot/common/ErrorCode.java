@@ -22,6 +22,7 @@ public enum ErrorCode {
     PHOTO_FORBIDDEN(12002, 403, "非作者不能编辑或删除"),
 
     SPOT_NOT_FOUND(13001, 404, "机位不存在"),
+    SPOT_FORBIDDEN(13002, 403, "非创建者不能删除"),
 
     UPLOAD_FORMAT(14001, 415, "不支持的图片格式"),
     UPLOAD_SIZE(14002, 413, "图片超过大小限制");

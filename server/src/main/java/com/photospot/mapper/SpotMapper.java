@@ -15,7 +15,7 @@ import java.util.List;
 public interface SpotMapper extends BaseMapper<Spot> {
 
     @Select("""
-            SELECT s.id AS id, s.name AS name, s.city AS city, s.province AS province, s.theme AS theme,
+            SELECT s.id AS id, s.creator_id AS creatorId, s.name AS name, s.city AS city, s.province AS province, s.theme AS theme,
                    s.lat AS lat, s.lng AS lng, s.privacy AS privacy, s.photo_count AS photoCount,
                    s.best_time AS bestTime, s.best_season AS bestSeason, s.orientation AS orientation,
                    s.difficulty AS difficulty, s.access AS access, s.tips AS tips,
@@ -32,4 +32,7 @@ public interface SpotMapper extends BaseMapper<Spot> {
 
     @Update("UPDATE spot SET photo_count = GREATEST(photo_count + #{delta}, 0) WHERE id = #{id}")
     int addPhotoCount(@Param("id") Long id, @Param("delta") int delta);
+
+    @Update("UPDATE spot SET deleted_at = NOW(3), status = 2 WHERE id = #{id} AND creator_id = #{creatorId} AND deleted_at IS NULL")
+    int softDelete(@Param("id") Long id, @Param("creatorId") Long creatorId);
 }

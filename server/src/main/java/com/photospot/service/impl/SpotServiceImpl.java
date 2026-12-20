@@ -71,6 +71,7 @@ public class SpotServiceImpl implements SpotService {
         }
         SpotDetailVO vo = new SpotDetailVO();
         vo.setId(s.getId());
+        vo.setCreatorId(s.getCreatorId());
         vo.setName(s.getName());
         vo.setCity(s.getCity());
         vo.setProvince(s.getProvince());
@@ -99,6 +100,18 @@ public class SpotServiceImpl implements SpotService {
         }
         vo.setPhotos(photos);
         return vo;
+    }
+
+    @Override
+    public void delete(Long userId, Long spotId) {
+        Spot s = spotMapper.selectById(spotId);
+        if (s == null || s.getDeletedAt() != null) {
+            throw new BizException(ErrorCode.SPOT_NOT_FOUND);
+        }
+        if (!s.getCreatorId().equals(userId)) {
+            throw new BizException(ErrorCode.SPOT_FORBIDDEN);
+        }
+        spotMapper.softDelete(spotId, userId);
     }
 
     @Override

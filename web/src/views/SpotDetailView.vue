@@ -1,14 +1,35 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { useRoute } from 'vue-router'
-import { getSpot, type SpotDetail } from '@/api/spot'
+import { computed, onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { deleteSpot, getSpot, type SpotDetail } from '@/api/spot'
 import PhotoCard from '@/components/PhotoCard.vue'
+import { useUserStore } from '@/stores/user'
 
 const route = useRoute()
+const router = useRouter()
+const store = useUserStore()
 const id = String(route.params.id)
 const spot = ref<SpotDetail | null>(null)
 const loading = ref(true)
 const error = ref('')
+const deleting = ref(false)
+
+// 只有机位创建者能看到「删除机位」按钮（后端也会再校验一次，非创建者返回 13002）
+const canDelete = computed(() => !!spot.value && !!store.me && String(spot.value.creatorId) === String(store.me.id))
+
+async function removeSpot() {
+  if (!spot.value || deleting.value) return
+  if (!confirm(`确定删除机位「${spot.value.name}」吗？\n删除后将不再显示在地图和列表中（已发布的作品不受影响）。`)) return
+  deleting.value = true
+  try {
+    await deleteSpot(spot.value.id)
+    router.replace('/spots')
+  } catch (e) {
+    alert(e instanceof Error ? e.message : '删除失败')
+  } finally {
+    deleting.value = false
+  }
+}
 
 async function load() {
   loading.value = true
@@ -24,7 +45,12 @@ async function load() {
 
 const privacyText: Record<number, string> = { 0: '精确坐标', 1: '模糊显示 500m', 2: '位置隐藏' }
 
-onMounted(load)
+onMounted(() => {
+  load()
+  if (store.isLoggedIn && !store.me) {
+    store.fetchMe()
+  }
+})
 </script>
 
 <template>
@@ -47,6 +73,9 @@ onMounted(load)
       <div style="display: flex; gap: 8px">
         <RouterLink :to="{ path: '/publish', query: { spotId: spot.id } }" class="btn btn-primary btn-sm">在这里发作品</RouterLink>
         <RouterLink to="/spots" class="btn btn-sm">返回地图</RouterLink>
+        <button v-if="canDelete" class="btn btn-sm btn-danger" :disabled="deleting" @click="removeSpot">
+          {{ deleting ? '删除中…' : '删除机位' }}
+        </button>
       </div>
     </div>
 

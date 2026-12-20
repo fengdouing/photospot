@@ -7,6 +7,8 @@ public class SpotCardVO {
 
     /** 机位 id */
     private Long id;
+    /** 创建者 user.id（用于判断能否删除） */
+    private Long creatorId;
     /** 机位名 */
     private String name;
     /** 城市 */
@@ -41,6 +43,9 @@ public class SpotCardVO {
     private String coverUrl;
 
     public SpotCardVO() {}
+
+    public Long getCreatorId() { return creatorId; }
+    public void setCreatorId(Long creatorId) { this.creatorId = creatorId; }
     public SpotCardVO(Long id, String name, String city, String province, String theme, BigDecimal lat, BigDecimal lng, Integer privacy, Integer photoCount, String bestTime, String bestSeason, String orientation, Integer difficulty, String access, String tips, String coverKey, String coverUrl) {
         this.id = id;
         this.name = name;

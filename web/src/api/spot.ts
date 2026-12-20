@@ -3,6 +3,7 @@ import type { PhotoCard } from './photo'
 
 export interface SpotCard {
   id: string
+  creatorId: string | null
   name: string
   city: string
   province: string | null
@@ -52,4 +53,9 @@ export function getSpot(id: string): Promise<SpotDetail> {
 
 export function createSpot(payload: SpotCreatePayload): Promise<string> {
   return request.post('/spots', payload) as unknown as Promise<string>
+}
+
+/** 删除机位（仅创建者可用，软删除） */
+export function deleteSpot(id: string): Promise<void> {
+  return request.delete(`/spots/${id}`) as unknown as Promise<void>
 }
