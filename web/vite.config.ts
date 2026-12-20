@@ -12,6 +12,8 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    // 允许内网穿透（cloudflared / ssh 隧道）的域名访问开发服务器
+    allowedHosts: true,
     proxy: {
       '/api': { target: 'http://localhost:8080', changeOrigin: true },
       '/files': { target: 'http://localhost:8080', changeOrigin: true }
