@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   addComment,
+  deletePhoto,
   getPhoto,
   likePhoto,
   listComments,
@@ -28,6 +29,7 @@ const commentText = ref('')
 const commentBusy = ref(false)
 const likeBusy = ref(false)
 const followBusy = ref(false)
+const deleting = ref(false)
 const copied = ref(false)
 
 async function load() {
@@ -40,6 +42,20 @@ async function load() {
     error.value = e instanceof Error ? e.message : '加载失败'
   } finally {
     loading.value = false
+  }
+}
+
+async function removePhoto() {
+  if (!photo.value || deleting.value) return
+  if (!confirm(`确定删除作品「${photo.value.title}」吗？\n删除后将从首页、机位样片墙和你的作品列表中消失。`)) return
+  deleting.value = true
+  try {
+    await deletePhoto(photo.value.id)
+    router.replace('/me/photos')
+  } catch (e) {
+    alert(e instanceof Error ? e.message : '删除失败')
+  } finally {
+    deleting.value = false
   }
 }
 
@@ -160,6 +176,9 @@ onMounted(load)
             ♥ {{ photo.likeCount }}
           </button>
           <button class="btn btn-sm" @click="share">{{ copied ? '已复制链接' : '↗ 分享' }}</button>
+          <button v-if="photo.isAuthor" class="btn btn-sm btn-danger" :disabled="deleting" @click="removePhoto">
+            {{ deleting ? '删除中…' : '删除作品' }}
+          </button>
         </div>
       </div>
 
