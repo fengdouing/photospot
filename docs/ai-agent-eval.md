@@ -59,7 +59,8 @@ powershell -ExecutionPolicy Bypass -File E:\影点\tools\eval-agent.ps1 -Usernam
 
 | 日期 | Prompt 版本 | 模型（或规则模式） | 命中率 | 平均耗时 | fallback 次数 | 人工评分(1~5) | 备注 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-22 | v1 | 规则模式（无 Key） | 见 eval-results 最新的 csv | | | | 基线 |
+| 2026-12-22 | v1 | 规则模式（无 Key） | 20/20 = 100% | 26.8 ms | 20 | - | 基线：纯 SQL + 关键词，不是 AI |
+| 2026-12-22 | v1 | deepseek-chat（真模型） | 20/20 = 100% | 3734 ms | 0 | 待人工评分 | 首次真模型联调：80 次 LLM 调用、11.5 万 input token / 1.2 万 output token（约 ¥0.3）；第 1 条命中 24h 缓存（18ms） |
 | | | | | | | | |
 
 ## 人工评分口径（1~5 分）
