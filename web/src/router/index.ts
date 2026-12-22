@@ -14,6 +14,7 @@ const router = createRouter({
     { path: '/spot/:id', name: 'spot-detail', component: () => import('@/views/SpotDetailView.vue') },
     { path: '/u/:id', name: 'user-profile', component: () => import('@/views/UserProfileView.vue') },
     { path: '/me/photos', name: 'my-photos', component: () => import('@/views/MyPhotosView.vue'), meta: { requiresAuth: true } },
+    { path: '/plan', name: 'plan', component: () => import('@/views/PlanView.vue'), meta: { requiresAuth: true } },
     { path: '/:pathMatch(.*)*', redirect: '/' }
   ]
 })

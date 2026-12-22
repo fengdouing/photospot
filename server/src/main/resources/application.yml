@@ -50,3 +50,22 @@ app:
     expire-seconds: 604800
   # 上传图片的本地目录（相对 server 工作目录），对外映射为 /files/up/**
   upload-dir: ${UPLOAD_DIR:uploads}
+
+# ---------- 机位规划 Agent（AI）----------
+# api-key 留空时，系统自动走「规则模式」（RulePlanner，纯 SQL 推荐），保证没 Key 也能演示
+photospot:
+  ai:
+    enabled: true
+    base-url: ${AI_BASE_URL:https://api.deepseek.com}
+    api-key: ${AI_API_KEY:}
+    model: ${AI_MODEL:deepseek-chat}
+    # 意图识别用的便宜小模型；留空 = 用关键词规则识别（零 token 成本）
+    intent-model: ${AI_INTENT_MODEL:}
+    # 最多 6 轮 LLM 往返，单工具 8s 超时，整次 30s 熔断
+    max-steps: 6
+    tool-timeout-ms: 8000
+    total-timeout-ms: 30000
+    # 每个用户每天最多 20 次；同城同题材结果缓存 24 小时
+    daily-limit: 20
+    cache-ttl-minutes: 1440
+    weather-key: ${WEATHER_KEY:}

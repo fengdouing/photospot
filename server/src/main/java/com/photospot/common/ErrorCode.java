@@ -25,7 +25,14 @@ public enum ErrorCode {
     SPOT_FORBIDDEN(13002, 403, "非创建者不能删除"),
 
     UPLOAD_FORMAT(14001, 415, "不支持的图片格式"),
-    UPLOAD_SIZE(14002, 413, "图片超过大小限制");
+    UPLOAD_SIZE(14002, 413, "图片超过大小限制"),
+
+    // ---------- AI 机位规划（17xxx）----------
+    AI_RATE_LIMIT(17001, 429, "今日 AI 规划次数已用完，明天再来"),
+    AI_UPSTREAM(17002, 502, "AI 服务暂时不可用"),
+    AI_PLAN_FAILED(17003, 500, "规划失败，请稍后重试"),
+    AI_DISABLED(17004, 503, "AI 规划功能已关闭"),
+    AI_PLAN_NOT_FOUND(17005, 404, "规划记录不存在");
 
     private final int code;
     private final int httpStatus;

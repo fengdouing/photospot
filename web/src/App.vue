@@ -26,6 +26,7 @@ function logout() {
       <nav class="nav">
         <RouterLink to="/">首页</RouterLink>
         <RouterLink to="/spots">机位</RouterLink>
+        <RouterLink to="/plan">规划</RouterLink>
       </nav>
       <div class="topbar-right">
         <RouterLink to="/publish" class="btn btn-primary btn-sm">＋ 发布</RouterLink>
