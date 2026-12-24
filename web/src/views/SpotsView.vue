@@ -235,14 +235,20 @@ async function load() {
       theme: theme.value || undefined,
       limit: 200
     })
-    if (amap) {
-      renderMarkers()
-    }
   } catch (e) {
     error.value = e instanceof Error ? e.message : '加载失败'
   } finally {
     loading.value = false
   }
+  // loading 期间 v-if 会把地图容器卸载再重建，这里等 DOM 好了再重建地图实例
+  await nextTick()
+  if (amapFailed.value) return
+  if (amap) {
+    amap.destroy()
+    amap = null
+    amapReady.value = false
+  }
+  await initMap()
 }
 
 function pickTheme(t: string) {
@@ -252,7 +258,6 @@ function pickTheme(t: string) {
 
 onMounted(async () => {
   await load()
-  await initMap()
 })
 
 onBeforeUnmount(() => {
