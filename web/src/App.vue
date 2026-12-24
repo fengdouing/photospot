@@ -1,3 +1,4 @@
+//定义js,控制模板部分的数据和行为
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { RouterLink, RouterView, useRouter } from 'vue-router'
@@ -17,6 +18,7 @@ function logout() {
 }
 </script>
 
+//模板部分,控制的是页面结构HTML
 <template>
   <header class="topbar">
     <div class="topbar-inner">

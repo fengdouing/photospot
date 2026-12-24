@@ -33,6 +33,7 @@ public class AuthController {
 
     @PostMapping("/login")
     public Result<LoginVO> login(@Valid @RequestBody LoginReq req) {
+
         return Result.ok(authService.login(req));
     }
 

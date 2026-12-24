@@ -48,7 +48,11 @@ public class JwtUtil {
     /** 解析失败 / 过期 / 签名不对都返回 null（由拦截器决定是否 401） */
     public Long parseUserId(String token) {
         try {
-            Claims claims = Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
+            Claims claims = Jwts.parser()
+                .verifyWith(key)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
             String sub = claims.getSubject();
             return sub == null ? null : Long.valueOf(sub);
         } catch (Exception e) {
