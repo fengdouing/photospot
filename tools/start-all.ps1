@@ -12,6 +12,8 @@ else { Write-Output 'MySQL 已在运行' }
 $up = $false
 try { Invoke-RestMethod 'http://127.0.0.1:8080/api/v1/ping' -TimeoutSec 2 | Out-Null; $up = $true } catch {}
 if (-not $up) {
+    if (Test-Path 'E:\codex\cache\tmp\ai-key.txt') { $env:AI_API_KEY = (Get-Content -Raw 'E:\codex\cache\tmp\ai-key.txt').Trim() }
+    if (Test-Path 'E:\codex\cache\tmp\jwt-secret.txt') { $env:JWT_SECRET = (Get-Content -Raw 'E:\codex\cache\tmp\jwt-secret.txt').Trim() }
     Start-Process -FilePath 'E:\Java_study\jdk-21\bin\java.exe' -ArgumentList @('-jar','target\server-0.0.1-SNAPSHOT.jar') -WorkingDirectory 'E:\影点\server' -RedirectStandardOutput 'E:\codex\cache\tmp\backend.out.log' -RedirectStandardError 'E:\codex\cache\tmp\backend.err.log' -WindowStyle Hidden
     for ($i = 0; $i -lt 60; $i++) {
         Start-Sleep -Seconds 1

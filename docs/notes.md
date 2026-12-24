@@ -26,3 +26,9 @@
 
 - 没有 `AI_API_KEY` 时不能报错，直接走 `RulePlanner`（按 fav_count + 题材的 SQL 推荐）。
 - LLM 超时 / 报错 / 事实校验失败同样降级，保证接口不空白。
+## JWT 与管理员
+
+- 默认开发密钥写在 `application.yml` 里，**上线必须用环境变量 `JWT_SECRET` 换掉**，否则看过仓库的人都能用它伪造 token。
+- token 里只有 `sub`（userId）和过期时间，不带角色；角色每次请求都从 `user.role` 查库，改角色立刻生效。
+- 管理员：`user.role = 'ADMIN'`；接口上加 `@AdminRequired`（未登录 401、非管理员 403），目前只有 `GET /api/v1/admin/stats`。
+- 已知残余风险：token 有效期 7 天、没有刷新/吊销（登出只是前端删 localStorage）；token 存在 localStorage，有 XSS 风险；登录接口还没有失败次数限流。
